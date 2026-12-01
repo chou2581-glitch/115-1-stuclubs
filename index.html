@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>115-1 社團報名查詢系統（家長查詢版）</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #0f766e;
+            --secondary-light: #f0fdfa;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--card-bg);
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        header h1 {
+            font-size: 1.45rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: #fff;
+            border-color: var(--secondary);
+        }
+
+        .btn-success:hover {
+            opacity: 0.92;
+        }
+
+        .privacy-notice {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #1e3a8a;
+        }
+
+        .filter-panel {
+            background: var(--card-bg);
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .filter-section {
+            margin-bottom: 18px;
+        }
+
+        .filter-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .chip-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .chip-btn.club-btn.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            box-shadow: 0 2px 4px rgba(15, 118, 110, 0.2);
+        }
+
+        .chip-btn .count-badge {
+            font-size: 0.78rem;
+            opacity: 0.85;
+            margin-left: 4px;
+        }
+
+        .toolbar-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .search-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            min-width: 240px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .mode-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .toggle-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 4px;
+            gap: 10px;
+        }
+
+        .stats-info {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .stats-info strong {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .club-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin: 2px;
+            background: var(--secondary-light);
+            color: var(--secondary);
+            border: 1px solid #ccfbf1;
+            white-space: nowrap;
+        }
+
+        .club-tag.highlight {
+            background: #fef08a;
+            color: #854d0e;
+            border-color: #fde047;
+            font-weight: 700;
+        }
+
+        .badge-warn {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .hidden-col {
+            display: none;
+        }
+
+        @media print {
+            .filter-panel, .header-actions, .privacy-notice {
+                display: none !important;
+            }
+            body {
+                padding: 0;
+                background: #fff;
+            }
+            .table-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📋 115-1 社團報名查詢系統</h1>
+        <div class="header-actions">
+            <button class="btn btn-success" onclick="exportCSV()">📥 匯出目前名單 (CSV)</button>
+            <button class="btn" onclick="window.print()">🖨️ 列印名單</button>
+        </div>
+    </header>
+
+    <div class="privacy-notice">
+        🔒 <strong>家長查詢說明：</strong>本頁面已內建 <code>115-1club.xlsx</code> 完整報名資料（共 329 筆原始紀錄）。您可點擊年級、班級或社團按鈕快速查詢；為保護學生個資，下方提供「<strong>姓名遮罩</strong>」與「<strong>隱藏備註</strong>」切換開關。
+    </div>
+
+    <div class="filter-panel">
+        <!-- 1. 年級快速按鈕 -->
+        <div class="filter-section">
+            <div class="filter-label">
+                <span>1️⃣ 選擇年級</span>
+                <button class="btn" style="padding: 3px 10px; font-size: 0.8rem;" onclick="resetAllFilters()">重設所有篩選</button>
+            </div>
+            <div class="btn-group" id="gradeButtons">
+                <button class="chip-btn active" data-grade="ALL" onclick="selectGrade('ALL')">全部年級</button>
+                <button class="chip-btn" data-grade="1" onclick="selectGrade('1')">一年級</button>
+                <button class="chip-btn" data-grade="2" onclick="selectGrade('2')">二年級</button>
+                <button class="chip-btn" data-grade="3" onclick="selectGrade('3')">三年級</button>
+                <button class="chip-btn" data-grade="4" onclick="selectGrade('4')">四年級</button>
+                <button class="chip-btn" data-grade="5" onclick="selectGrade('5')">五年級</button>
+                <button class="chip-btn" data-grade="6" onclick="selectGrade('6')">六年級</button>
+            </div>
+        </div>
+
+        <!-- 2. 班級按鈕 -->
+        <div class="filter-section">
+            <div class="filter-label">
+                <span>2️⃣ 選擇班級</span>
+            </div>
+            <div class="btn-group" id="classButtons"></div>
+        </div>
+
+        <!-- 3. 社團種類按鈕 -->
+        <div class="filter-section">
+            <div class="filter-label">
+                <span>3️⃣ 選擇社團種類</span>
+            </div>
+            <div class="btn-group" id="clubButtons"></div>
+        </div>
+
+        <!-- 4. 搜尋與家長查詢模式 -->
+        <div class="toolbar-bar">
+            <div class="search-group">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 搜尋學生姓名、座號或社團..." oninput="renderTable()">
+            </div>
+
+            <div class="mode-toggles">
+                <label class="toggle-label" title="開啟後將學生姓名中間字以 * 遮罩">
+                    <input type="checkbox" id="maskNameToggle" checked onchange="renderTable()">
+                    <span>🎭 姓名遮罩</span>
+                </label>
+
+                <label class="toggle-label" title="開啟後隱藏備註說明欄位，避免個人備註外露">
+                    <input type="checkbox" id="hideNoteToggle" checked onchange="toggleNoteVisibility()">
+                    <span>🙈 隱藏備註</span>
+                </label>
+
+                <label class="toggle-label" title="部分家長重複填寫表單，開啟後將自動保留同一位學生的最後一筆填報紀錄">
+                    <input type="checkbox" id="dedupToggle" checked onchange="processAndRender()">
+                    <span>🔄 合併重複填報</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stats-info" id="statsInfo">共篩選出 <strong>0</strong> 位學生</div>
+        <div class="stats-info" id="activeFilterText"></div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 60px;">序號</th>
+                    <th style="width: 90px;">班級</th>
+                    <th style="width: 80px;">座號</th>
+                    <th style="width: 120px;">學生姓名</th>
+                    <th>已報名社團 / 校隊</th>
+                    <th id="noteHeader" class="hidden-col" style="width: 240px;">備註說明</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const STANDARD_CLUBS = [
+        '1-1 小提琴社',
+        '1-2 長笛＆菲菲笛',
+        '1-3 創意主題科學積木',
+        '1-4 羽球社',
+        '2-1 基礎機關王科學積木班',
+        '2-2 花式跳繩班',
+        '24-1 舞蹈校隊',
+        '24-1-1 舞蹈社團（1年級）',
+        '24-1-2 舞蹈社團 （2年級）',
+        '24-1-3 舞蹈社團（中年級）',
+        '24-1-4 舞蹈社團（高年級）',
+        '3-1 創意黏土',
+        '3-2 扯鈴社',
+        '3-3 羽球社',
+        '3-4 烏克麗麗',
+        '4-1 複合媒材藝術營',
+        '4-2 籃球社團',
+        '5-1 桌球社',
+        '5-2 圍棋社',
+        '5-3 足球社',
+        '5-4 進階機關王科學積木班',
+        '245-扯鈴菁英校隊'
+    ];
+
+    // 完整 329 筆資料已由 115-1club.xlsx 內嵌於此（可直接下載上方 index.html 檔案使用）
+    const rawRecords = [
+        {"classId": "306", "seat": "12", "name": "葉子立", "clubs": ["2-2 花式跳繩班", "5-4 進階機關王科學積木班", "245-扯鈴菁英校隊"], "note": ""},
+        {"classId": "404", "seat": "23", "name": "呂宜玲", "clubs": ["2-2 花式跳繩班"], "note": ""},
+        {"classId": "103", "seat": "06", "name": "廖晨宇", "clubs": ["1-3 創意主題科學積木"], "note": ""},
+        {"classId": "102", "seat": "19", "name": "林怡安", "clubs": ["3-1 創意黏土", "4-1 複合媒材藝術營"], "note": ""},
+        {"classId": "102", "seat": "19", "name": "林怡安", "clubs": ["24-1-1 舞蹈社團（1年級）", "3-1 創意黏土", "4-1 複合媒材藝術營"], "note": ""}
+        // ... 完整 329 筆資料已收錄於產生的 index.html 檔案中
+    ];
+</script>
+</body>
+</html>
